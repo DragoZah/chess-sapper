@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const VERSION='1.2.0';
+const VERSION='1.2.1';
 let game=new Chess(), me='w', gen=0, info=null, sel=null, marks={}, last=null, over=false, moves=0, engine=null;
 
 /* ---------- Stockfish ---------- */
@@ -159,13 +159,13 @@ function render(){
 $('new').onclick=$('face').onclick=reset;
 $('undo').onclick=undo;
 const newer=(a,b)=>a.localeCompare(b,undefined,{numeric:true})>0;
-fetch('https://api.github.com/repos/DragoZah/chess-sapper/releases/latest').then(r=>r.ok?r.json():null).then(r=>{
-  const v=r&&String(r.tag_name).replace(/^v/i,''), a=r&&(r.assets||[]).find(a=>/\.apk$/i.test(a.name));
-  if(!a||!newer(v,VERSION))return;
+fetch('https://raw.githubusercontent.com/DragoZah/chess-sapper/main/dist/version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(r=>{
+  const v=r&&String(r.version);
+  if(!r||!newer(v,VERSION))return;
   const b=$('update');b.textContent='⬇ Обновить до '+v;b.hidden=false;
   b.onclick=()=>{
     b.disabled=true;b.textContent='⬇ Скачиваю '+v+'… не закрывай приложение';
-    location.href=a.browser_download_url;
+    location.href='https://raw.githubusercontent.com/DragoZah/chess-sapper/main/dist/ChessSapper.apk';
     setTimeout(()=>{b.disabled=false;b.textContent='⬇ Обновить до '+v},30000);
   };
 }).catch(()=>{});

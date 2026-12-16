@@ -2,7 +2,7 @@
 
 Шахматы + сапёр для Android. Засчитывается только лучший ход по Stockfish, остальные ходы помечены цифрами опасности от 1 до 8, а ходы, оставляющие короля под шахом, — минами.
 
-**[Скачать APK](https://github.com/DragoZah/chess-sapper/releases/latest/download/ChessSapper.apk)**
+**[Скачать APK](https://github.com/DragoZah/chess-sapper/raw/main/dist/ChessSapper.apk)**
 
 ## Структура
 - `web/` — сама игра (HTML + JS)

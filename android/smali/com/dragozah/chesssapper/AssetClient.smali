@@ -21,7 +21,7 @@
     return v0
     :external
     # our own release APK: download and install inside the app; on any error fall through to the browser
-    const-string v0, "https://github.com/DragoZah/chess-sapper/releases/download/"
+    const-string v0, "https://raw.githubusercontent.com/DragoZah/chess-sapper/main/dist/"
     invoke-virtual {p2, v0}, Ljava/lang/String;->startsWith(Ljava/lang/String;)Z
     move-result v0
     if-eqz v0, :browser
