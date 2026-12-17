@@ -58,6 +58,32 @@
     invoke-virtual {p2, v1}, Ljava/lang/String;->substring(I)Ljava/lang/String;
     move-result-object v0
 
+    const-string v2, "__update/status"
+    invoke-virtual {v0, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v2
+    if-eqz v2, :not_status
+    invoke-static {}, Lcom/dragozah/chesssapper/Updater;->status()Ljava/lang/String;
+    move-result-object v0
+    goto :text
+    :not_status
+    const-string v2, "__update/install"
+    invoke-virtual {v0, v2}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
+    move-result v2
+    if-eqz v2, :not_install
+    invoke-static {}, Lcom/dragozah/chesssapper/Updater;->install()Ljava/lang/String;
+    move-result-object v0
+    :text
+    const-string v2, "UTF-8"
+    invoke-virtual {v0, v2}, Ljava/lang/String;->getBytes(Ljava/lang/String;)[B
+    move-result-object v0
+    new-instance v3, Ljava/io/ByteArrayInputStream;
+    invoke-direct {v3, v0}, Ljava/io/ByteArrayInputStream;-><init>([B)V
+    new-instance v4, Landroid/webkit/WebResourceResponse;
+    const-string v5, "text/plain"
+    invoke-direct {v4, v5, v2, v3}, Landroid/webkit/WebResourceResponse;-><init>(Ljava/lang/String;Ljava/lang/String;Ljava/io/InputStream;)V
+    return-object v4
+    :not_install
+
     const-string v2, "text/html"
     const-string v3, ".js"
     invoke-virtual {v0, v3}, Ljava/lang/String;->endsWith(Ljava/lang/String;)Z

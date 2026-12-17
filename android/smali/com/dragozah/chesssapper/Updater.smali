@@ -1,24 +1,17 @@
-# Downloads the new APK with DownloadManager and opens the system installer when it is ready.
+# Downloads the new APK with DownloadManager. The page polls status() and calls install().
 .class public Lcom/dragozah/chesssapper/Updater;
-.super Landroid/content/BroadcastReceiver;
+.super Ljava/lang/Object;
 
-.field private id:J
-
-.method public constructor <init>()V
-    .locals 2
-    invoke-direct {p0}, Landroid/content/BroadcastReceiver;-><init>()V
-    const-wide/16 v0, -0x1
-    iput-wide v0, p0, Lcom/dragozah/chesssapper/Updater;->id:J
-    return-void
-.end method
+.field static ctx:Landroid/content/Context;
+.field static id:J
 
 .method public static start(Landroid/content/Context;Ljava/lang/String;)V
     .locals 6
+    sput-object p0, Lcom/dragozah/chesssapper/Updater;->ctx:Landroid/content/Context;
     const-string v0, "download"
     invoke-virtual {p0, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
     move-result-object v0
     check-cast v0, Landroid/app/DownloadManager;
-
     new-instance v1, Landroid/app/DownloadManager$Request;
     invoke-static {p1}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
     move-result-object v2
@@ -30,57 +23,131 @@
     const/4 v2, 0x0
     const-string v3, "update.apk"
     invoke-virtual {v1, p0, v2, v3}, Landroid/app/DownloadManager$Request;->setDestinationInExternalFilesDir(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Landroid/app/DownloadManager$Request;
-
-    new-instance v2, Lcom/dragozah/chesssapper/Updater;
-    invoke-direct {v2}, Lcom/dragozah/chesssapper/Updater;-><init>()V
-    new-instance v3, Landroid/content/IntentFilter;
-    const-string v4, "android.intent.action.DOWNLOAD_COMPLETE"
-    invoke-direct {v3, v4}, Landroid/content/IntentFilter;-><init>(Ljava/lang/String;)V
-    invoke-virtual {p0, v2, v3}, Landroid/content/Context;->registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;)Landroid/content/Intent;
-
     invoke-virtual {v0, v1}, Landroid/app/DownloadManager;->enqueue(Landroid/app/DownloadManager$Request;)J
     move-result-wide v4
-    iput-wide v4, v2, Lcom/dragozah/chesssapper/Updater;->id:J
+    sput-wide v4, Lcom/dragozah/chesssapper/Updater;->id:J
     return-void
 .end method
 
-.method public onReceive(Landroid/content/Context;Landroid/content/Intent;)V
+# "ok", "run:<state>" or "err:<reason>"
+.method public static status()Ljava/lang/String;
     .locals 6
-    const-string v0, "extra_download_id"
-    const-wide/16 v1, -0x2
-    invoke-virtual {p2, v0, v1, v2}, Landroid/content/Intent;->getLongExtra(Ljava/lang/String;J)J
-    move-result-wide v0
-    iget-wide v2, p0, Lcom/dragozah/chesssapper/Updater;->id:J
-    cmp-long v4, v0, v2
-    if-nez v4, :done
-
     :try_start
-    invoke-virtual {p1, p0}, Landroid/content/Context;->unregisterReceiver(Landroid/content/BroadcastReceiver;)V
-    const-string v4, "download"
-    invoke-virtual {p1, v4}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
-    move-result-object v4
-    check-cast v4, Landroid/app/DownloadManager;
-    invoke-virtual {v4, v0, v1}, Landroid/app/DownloadManager;->getUriForDownloadedFile(J)Landroid/net/Uri;
-    move-result-object v4
-    if-eqz v4, :fail
-    new-instance v0, Landroid/content/Intent;
-    const-string v1, "android.intent.action.VIEW"
-    invoke-direct {v0, v1}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
-    const-string v1, "application/vnd.android.package-archive"
-    invoke-virtual {v0, v4, v1}, Landroid/content/Intent;->setDataAndType(Landroid/net/Uri;Ljava/lang/String;)Landroid/content/Intent;
-    const v1, 0x10000001
-    invoke-virtual {v0, v1}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
-    invoke-virtual {p1, v0}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+    sget-object v0, Lcom/dragozah/chesssapper/Updater;->ctx:Landroid/content/Context;
+    const-string v1, "download"
+    invoke-virtual {v0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+    move-result-object v0
+    check-cast v0, Landroid/app/DownloadManager;
+    new-instance v1, Landroid/app/DownloadManager$Query;
+    invoke-direct {v1}, Landroid/app/DownloadManager$Query;-><init>()V
+    const/4 v2, 0x1
+    new-array v2, v2, [J
+    const/4 v3, 0x0
+    sget-wide v4, Lcom/dragozah/chesssapper/Updater;->id:J
+    aput-wide v4, v2, v3
+    invoke-virtual {v1, v2}, Landroid/app/DownloadManager$Query;->setFilterById([J)Landroid/app/DownloadManager$Query;
+    invoke-virtual {v0, v1}, Landroid/app/DownloadManager;->query(Landroid/app/DownloadManager$Query;)Landroid/database/Cursor;
+    move-result-object v0
+    invoke-interface {v0}, Landroid/database/Cursor;->moveToFirst()Z
+    move-result v1
+    if-nez v1, :found
+    invoke-interface {v0}, Landroid/database/Cursor;->close()V
+    const-string v0, "err:загрузка пропала"
+    return-object v0
+    :found
+    const-string v1, "status"
+    invoke-interface {v0, v1}, Landroid/database/Cursor;->getColumnIndex(Ljava/lang/String;)I
+    move-result v1
+    invoke-interface {v0, v1}, Landroid/database/Cursor;->getInt(I)I
+    move-result v2
+    const-string v1, "reason"
+    invoke-interface {v0, v1}, Landroid/database/Cursor;->getColumnIndex(Ljava/lang/String;)I
+    move-result v1
+    invoke-interface {v0, v1}, Landroid/database/Cursor;->getInt(I)I
+    move-result v3
+    invoke-interface {v0}, Landroid/database/Cursor;->close()V
+    const/16 v1, 0x8
+    if-ne v2, v1, :notok
+    const-string v0, "ok"
+    return-object v0
+    :notok
+    const-string v0, "run:"
+    const/16 v1, 0x10
+    if-ne v2, v1, :fmt
+    const-string v0, "err:"
+    move v2, v3
+    :fmt
+    invoke-static {v2}, Ljava/lang/String;->valueOf(I)Ljava/lang/String;
+    move-result-object v1
+    invoke-virtual {v0, v1}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
     :try_end
     .catch Ljava/lang/Throwable; {:try_start .. :try_end} :fail
-    return-void
-
+    return-object v0
     :fail
-    const-string v0, "Не получилось обновить. Проверь интернет и попробуй ещё раз."
-    const/4 v1, 0x1
-    invoke-static {p1, v0, v1}, Landroid/widget/Toast;->makeText(Landroid/content/Context;Ljava/lang/CharSequence;I)Landroid/widget/Toast;
+    move-exception v0
+    invoke-virtual {v0}, Ljava/lang/Throwable;->toString()Ljava/lang/String;
     move-result-object v0
-    invoke-virtual {v0}, Landroid/widget/Toast;->show()V
-    :done
-    return-void
+    const-string v1, "err:"
+    invoke-virtual {v1, v0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    return-object v0
+.end method
+
+# "started", "perm" (sent the user to the permission screen) or "err:<reason>"
+.method public static install()Ljava/lang/String;
+    .locals 6
+    :try_start
+    sget-object v0, Lcom/dragozah/chesssapper/Updater;->ctx:Landroid/content/Context;
+    sget v1, Landroid/os/Build$VERSION;->SDK_INT:I
+    const/16 v2, 0x1a
+    if-lt v1, v2, :allowed
+    invoke-virtual {v0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+    move-result-object v1
+    invoke-virtual {v1}, Landroid/content/pm/PackageManager;->canRequestPackageInstalls()Z
+    move-result v1
+    if-nez v1, :allowed
+    new-instance v1, Landroid/content/Intent;
+    const-string v2, "android.settings.MANAGE_UNKNOWN_APP_SOURCES"
+    const-string v3, "package:com.dragozah.chesssapper"
+    invoke-static {v3}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
+    move-result-object v3
+    invoke-direct {v1, v2, v3}, Landroid/content/Intent;-><init>(Ljava/lang/String;Landroid/net/Uri;)V
+    const/high16 v2, 0x10000000
+    invoke-virtual {v1, v2}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
+    invoke-virtual {v0, v1}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+    const-string v0, "perm"
+    return-object v0
+    :allowed
+    const-string v1, "download"
+    invoke-virtual {v0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
+    move-result-object v1
+    check-cast v1, Landroid/app/DownloadManager;
+    sget-wide v2, Lcom/dragozah/chesssapper/Updater;->id:J
+    invoke-virtual {v1, v2, v3}, Landroid/app/DownloadManager;->getUriForDownloadedFile(J)Landroid/net/Uri;
+    move-result-object v1
+    if-nez v1, :have
+    const-string v0, "err:файл не найден"
+    return-object v0
+    :have
+    new-instance v2, Landroid/content/Intent;
+    const-string v3, "android.intent.action.VIEW"
+    invoke-direct {v2, v3}, Landroid/content/Intent;-><init>(Ljava/lang/String;)V
+    const-string v3, "application/vnd.android.package-archive"
+    invoke-virtual {v2, v1, v3}, Landroid/content/Intent;->setDataAndType(Landroid/net/Uri;Ljava/lang/String;)Landroid/content/Intent;
+    const v3, 0x10000001
+    invoke-virtual {v2, v3}, Landroid/content/Intent;->addFlags(I)Landroid/content/Intent;
+    invoke-virtual {v0, v2}, Landroid/content/Context;->startActivity(Landroid/content/Intent;)V
+    const-string v0, "started"
+    :try_end
+    .catch Ljava/lang/Throwable; {:try_start .. :try_end} :fail
+    return-object v0
+    :fail
+    move-exception v0
+    invoke-virtual {v0}, Ljava/lang/Throwable;->toString()Ljava/lang/String;
+    move-result-object v0
+    const-string v1, "err:"
+    invoke-virtual {v1, v0}, Ljava/lang/String;->concat(Ljava/lang/String;)Ljava/lang/String;
+    move-result-object v0
+    return-object v0
 .end method

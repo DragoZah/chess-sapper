@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const VERSION='1.2.2';
+const VERSION='1.2.3';
 let game=new Chess(), me='w', gen=0, info=null, sel=null, marks={}, last=null, over=false, moves=0, engine=null;
 
 /* ---------- Stockfish ---------- */
@@ -163,11 +163,32 @@ fetch('https://raw.githubusercontent.com/DragoZah/chess-sapper/main/dist/version
   const v=r&&String(r.version);
   if(!r||!newer(v,VERSION))return;
   const b=$('update');b.textContent='⬇ Обновить до '+v;b.hidden=false;
-  b.onclick=()=>{
-    b.disabled=true;b.textContent='⬇ Скачиваю '+v+'… не закрывай приложение';
-    location.href='https://raw.githubusercontent.com/DragoZah/chess-sapper/main/dist/ChessSapper.apk';
-    setTimeout(()=>{b.disabled=false;b.textContent='⬇ Обновить до '+v},30000);
+  const say=t=>{$('upmsg').hidden=false;$('upmsg').textContent=t};
+  const api=p=>fetch('/__update/'+p,{cache:'no-store'}).then(r=>r.text());
+  let ready=false;
+  const set=(t,off)=>{b.textContent=t;b.disabled=off};
+  const install=async()=>{
+    let r;try{r=await api('install')}catch(e){r='err:'+e.message}
+    set('📲 Установить '+v,false);
+    say(r=='perm'?'Включи «Разрешить установку из этого источника», вернись сюда и нажми «Установить».'
+      :r=='started'?'Открываю установщик. Если окно не появилось, жми «Скачать через браузер».'
+      :'Не получилось открыть установщик: '+r);
   };
+  b.onclick=async()=>{
+    $('upweb').hidden=false;
+    if(ready)return install();
+    set('⬇ Скачиваю '+v+'…',true);say('');
+    location.href='https://raw.githubusercontent.com/DragoZah/chess-sapper/main/dist/ChessSapper.apk';
+    for(let t=0;t<60;t++){
+      await new Promise(r=>setTimeout(r,1000));
+      let s;try{s=await api('status')}catch(e){s='err:'+e.message}
+      if(s=='ok'){ready=true;return install()}
+      if(s.startsWith('err:')){set('⬇ Обновить до '+v,false);return say('Скачать не получилось: '+s)}
+      say('Качаю… '+(t+1)+' с ('+s+')');
+    }
+    set('⬇ Обновить до '+v,false);say('Скачивание зависло. Жми «Скачать через браузер».');
+  };
+  $('upweb').onclick=()=>{location.href='https://github.com/DragoZah/chess-sapper/raw/main/dist/ChessSapper.apk'};
 }).catch(()=>{});
 hud();render();
 startEngine().then(e=>{engine=e;reset()}).catch(e=>{msg('Не удалось запустить Stockfish: '+e.message)});

@@ -45,6 +45,7 @@ button.b{background:var(--acc);color:#20262b;font-weight:600;border:0}
 button.b:disabled{opacity:.4}
 .wide{grid-column:span 2}
 #update{background:#2e9e44;color:#fff}
+#upmsg{text-align:center;color:var(--mut);font-size:13px;user-select:text;-webkit-user-select:text}
 details{color:var(--mut);font-size:13px;line-height:1.5}
 #promo{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;gap:10px;z-index:9}
 #promo[hidden]{display:none}
@@ -62,6 +63,8 @@ details{color:var(--mut);font-size:13px;line-height:1.5}
 <button class="b" id="undo">↩ Ход назад</button>
 <button class="b" id="new">Новая игра</button>
 <button class="b wide" id="update" hidden></button>
+<div class="wide" id="upmsg" hidden></div>
+<button class="b wide" id="upweb" hidden>Скачать через браузер</button>
 </div>
 <details><summary>Правила</summary>Обычные шахматы, ходить можно как угодно. Нажми на фигуру, и на клетках появится опасность каждого хода для тебя: зелёная пустая клетка значит лучший ход или почти такой же хороший, цифры от 1 (чуть хуже) до 8 (катастрофа). После каждого хода всё считается заново для новой позиции, с учётом того, чем соперник может ответить. 💣 значит ход запрещён правилами: король под шахом или окажется под шахом. Не понравилось, что вышло, жми «Ход назад».</details>
 </main>
