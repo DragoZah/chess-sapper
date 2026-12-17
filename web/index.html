@@ -15,6 +15,7 @@ main{max-width:520px;margin:auto;padding:12px;display:flex;flex-direction:column
 #board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;aspect-ratio:1;border:4px solid var(--panel);border-radius:4px;container-type:inline-size;position:relative}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;background:var(--l);min-width:0;min-height:0}
 .sq.d{background:var(--d)} .sq.sel{background:var(--sel)}
+.sq.best{outline:3px solid #1faa3c;outline-offset:-3px}
 .sq.last{box-shadow:inset 0 0 0 100px #e9c46a40}
 .sq.check{background:radial-gradient(#ff5b4f 30%,transparent 75%) var(--l)}
 .p{display:block;width:92%;height:92%;background:center/contain no-repeat}
@@ -59,14 +60,14 @@ details{color:var(--mut);font-size:13px;line-height:1.5}
 <div class="opts">
 <label>Ты играешь<select id="side"><option value="w">Белыми</option><option value="b">Чёрными</option></select></label>
 <label>Соперник<select id="skill"><option value="0">Новичок</option><option value="5" selected>Средний</option><option value="12">Сильный</option><option value="20">Максимум</option></select></label>
-<label class="wide">Время на анализ<select id="think"><option value="800">Быстро</option><option value="2000" selected>2 секунды</option><option value="5000">5 секунд</option></select></label>
+<label class="wide">Время на поиск лучшего хода<select id="think"><option value="3000" selected>3 секунды</option><option value="7000">7 секунд (сильнее)</option><option value="15000">15 секунд (максимум)</option></select></label>
 <button class="b" id="undo">↩ Ход назад</button>
 <button class="b" id="new">Новая игра</button>
 <button class="b wide" id="update" hidden></button>
 <div class="wide" id="upmsg" hidden></div>
 <button class="b wide" id="upweb" hidden>Скачать через браузер</button>
 </div>
-<details><summary>Правила</summary>Обычные шахматы, ходить можно как угодно. Нажми на фигуру, и на клетках появится опасность каждого хода для тебя: зелёная пустая клетка значит лучший ход или почти такой же хороший, цифры от 1 (чуть хуже) до 8 (катастрофа). После каждого хода всё считается заново для новой позиции, с учётом того, чем соперник может ответить. 💣 значит ход запрещён правилами: король под шахом или окажется под шахом. Не понравилось, что вышло, жми «Ход назад».</details>
+<details><summary>Правила</summary>Обычные шахматы, ходить можно как угодно. Нажми на фигуру, и на клетках появится опасность каждого хода для тебя: самый сильный ход по Stockfish 19 обведён зелёным, он один. На остальных клетках цифры от 1 (чуть хуже) до 8 (катастрофа). После каждого хода всё считается заново для новой позиции, с учётом того, чем соперник может ответить. 💣 значит ход запрещён правилами: король под шахом или окажется под шахом. Не понравилось, что вышло, жми «Ход назад».</details>
 </main>
 <div id="promo" hidden></div>
 <script src="chess.js"></script>

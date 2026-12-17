@@ -10,4 +10,4 @@
 - `build.sh` — сборка APK, инструкция в начале файла
 
 ## Лицензия
-GPL-3.0. Используются [Stockfish.js 17.1](https://github.com/nmrugg/stockfish.js) (GPL-3.0), [chess.js 0.10.3](https://github.com/jhlywa/chess.js) (BSD-2-Clause), фигуры cburnett из [chessground](https://github.com/lichess-org/chessground).
+GPL-3.0. Используются [Stockfish.js 19](https://github.com/nmrugg/stockfish.js) (GPL-3.0), [chess.js 0.10.3](https://github.com/jhlywa/chess.js) (BSD-2-Clause), фигуры cburnett из [chessground](https://github.com/lichess-org/chessground).

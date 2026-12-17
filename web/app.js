@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const VERSION='1.2.3';
+const VERSION='1.3.0';
 let game=new Chess(), me='w', gen=0, info=null, sel=null, marks={}, last=null, over=false, moves=0, engine=null;
 
 /* ---------- Stockfish ---------- */
@@ -40,14 +40,23 @@ function danger(best,cp){
   const i=t.findIndex(x=>d<x);return i<0?8:i;
 }
 async function analyse(){
-  const g=++gen, fen=game.fen(), legal=game.moves({verbose:true});
-  info=null;msg('Считаю опасность ходов…');face('🤔');render();
-  const r=await engine.search(fen,{multi:legal.length,go:'go movetime '+$('think').value,alive:()=>g==gen});
+  const g=++gen, fen=game.fen(), legal=game.moves({verbose:true}), alive=()=>g==gen;
+  info=null;msg('Stockfish 19 ищет лучший ход…');face('🤔');render();
+  // 1) full-strength search on a single line: this alone decides the best move
+  const top=await engine.search(fen,{go:'go movetime '+$('think').value,alive});
+  if(!top||g!=gen)return;
+  const best=top.best, m=legal.find(x=>uci(x)==best), s=top.sc[best];
+  let t='Лучший ход: '+best.slice(0,2)+' → '+best.slice(2,4)+(m&&m.promotion?' ('+{q:'ферзь',r:'ладья',b:'слон',n:'конь'}[m.promotion]+')':'');
+  if(s>90000)t+='. Мат в '+(100000-s);
+  if(game.in_check())t='Тебе шах. '+t;
+  info={best,d:{[best]:0},full:false};msg(t);
+  if(sel)select(sel);else render();
+  // 2) quicker pass over every legal move, only for the danger digits
+  const r=await engine.search(fen,{multi:legal.length,go:'go movetime 1500',alive});
   if(!r||g!=gen)return;
-  const top=Math.max(...Object.values(r.sc),-100000), d={};
-  legal.forEach(m=>{const u=uci(m);d[u]=u==r.best?0:danger(top,u in r.sc?r.sc[u]:-100000)});
-  info={best:r.best,d};face('🙂');
-  msg(game.in_check()?'Тебе шах.':'Твой ход.');
+  const ref=Math.max(...Object.values(r.sc),-100000), d={};
+  legal.forEach(x=>{const u=uci(x);d[u]=u==best?0:Math.max(1,danger(ref,u in r.sc?r.sc[u]:-100000))});
+  info={best,d,full:true};face('🙂');
   if(sel)select(sel);else render();
 }
 
@@ -68,7 +77,8 @@ function select(sq){
   for(const m of legal){
     if(!info){marks[m.to]='wait';continue}
     const v=info.d[uci(m)];
-    if(marks[m.to]=='mine'||marks[m.to]===undefined||v<marks[m.to])marks[m.to]=v;
+    if(v===undefined){if(marks[m.to]===undefined||marks[m.to]=='mine')marks[m.to]='wait';continue}
+    if(marks[m.to]=='mine'||marks[m.to]=='wait'||marks[m.to]===undefined||v<marks[m.to])marks[m.to]=v;
   }
   render();
 }
@@ -119,7 +129,7 @@ function undo(){
 async function reply(){
   const g=++gen;msg('Ход соперника…');face('🤔');render();
   const s=+$('skill').value;
-  const r=await engine.search(game.fen(),{skill:s,go:'go movetime '+(s==20?1500:500),alive:()=>g==gen});
+  const r=await engine.search(game.fen(),{skill:s,go:'go movetime '+(s==20?3000:500),alive:()=>g==gen});
   if(!r||g!=gen)return;
   const u=r.best;play({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
   if(!ended())analyse();
@@ -142,6 +152,7 @@ function render(){
     const k=me=='w'?i:63-i, f=k%8, r=8-(k>>3), sq='abcdefgh'[f]+r;
     const e=document.createElement('div');e.className='sq'+((f+r)%2?' d':'');e.dataset.sq=sq;
     if(sq==sel)e.classList.add('sel');
+    if(info&&(sq==info.best.slice(0,2)||sq==info.best.slice(2,4)))e.classList.add('best');
     if(last&&last.includes(sq))e.classList.add('last');
     const p=game.get(sq);
     if(p){
@@ -179,7 +190,7 @@ fetch('https://raw.githubusercontent.com/DragoZah/chess-sapper/main/dist/version
     if(ready)return install();
     set('⬇ Скачиваю '+v+'…',true);say('');
     location.href='https://raw.githubusercontent.com/DragoZah/chess-sapper/main/dist/ChessSapper.apk';
-    for(let t=0;t<60;t++){
+    for(let t=0;t<900;t++){
       await new Promise(r=>setTimeout(r,1000));
       let s;try{s=await api('status')}catch(e){s='err:'+e.message}
       if(s=='ok'){ready=true;return install()}
