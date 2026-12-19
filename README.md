@@ -11,3 +11,5 @@
 
 ## Лицензия
 GPL-3.0. Используются [Stockfish.js 19](https://github.com/nmrugg/stockfish.js) (GPL-3.0), [chess.js 0.10.3](https://github.com/jhlywa/chess.js) (BSD-2-Clause), фигуры cburnett из [chessground](https://github.com/lichess-org/chessground).
+
+Список дебютов: [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0).

@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const VERSION='1.4.0';
+const VERSION='1.5.0';
 let game=new Chess(), me='w', gen=0, info=null, sel=null, marks={}, last=null, over=false, moves=0, engine=null;
 
 /* ---------- Stockfish ---------- */
