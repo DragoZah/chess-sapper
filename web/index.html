@@ -12,7 +12,7 @@ main{max-width:520px;margin:auto;padding:12px;display:flex;flex-direction:column
 .bar b{font:700 24px ui-monospace,monospace;color:#ff5b4f;letter-spacing:2px;min-width:3ch}
 #count{text-align:right}
 #face{font-size:28px;background:var(--bg);border:0;border-radius:6px;padding:4px 10px}
-#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;aspect-ratio:1;border:4px solid var(--panel);border-radius:4px;container-type:inline-size;position:relative}
+#board,.board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;aspect-ratio:1;border:4px solid var(--panel);border-radius:4px;container-type:inline-size;position:relative}
 .sq{position:relative;display:flex;align-items:center;justify-content:center;background:var(--l);min-width:0;min-height:0}
 .sq.d{background:var(--d)} .sq.sel{background:var(--sel)}
 .sq.best{outline:3px solid #1faa3c;outline-offset:-3px}
@@ -53,7 +53,42 @@ details{color:var(--mut);font-size:13px;line-height:1.5}
 #promo button{display:flex;align-items:center;justify-content:center;padding:4px 4px 18px;width:72px;height:84px;border-radius:8px;border:0;background:var(--l);color:#111;position:relative}
 #promo small{position:absolute;bottom:2px;left:0;right:0;font:700 14px monospace}
 #promo .p{width:60px;height:60px}
-</style></head><body><main>
+[hidden]{display:none!important}
+#tabs{display:flex;gap:8px;max-width:520px;margin:auto;padding:12px 12px 0}
+#tabs button{flex:1;background:var(--panel);color:var(--mut);border:0;border-radius:6px;padding:10px;font-size:15px;font-weight:600}
+#tabs button.on{background:var(--acc);color:#20262b}
+.card{background:var(--panel);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.card input,.card textarea{background:var(--bg);color:var(--fg);border:1px solid #46535d;border-radius:6px;padding:10px;font-size:15px;min-width:0;flex:1;user-select:text;-webkit-user-select:text;width:100%}
+.row{display:flex;gap:8px;align-items:center}
+.mut{color:var(--mut);font-size:13px}.hd{padding:4px 2px}
+.err{color:#ff8b80;font-size:13px}.errc{border:1px solid #ca3431}
+button.ghost{background:var(--panel);color:var(--fg);border:1px solid #46535d;font-weight:500}
+.prog{height:8px;background:var(--bg);border-radius:4px;overflow:hidden}.prog div{height:100%;background:#81b64c;transition:width .2s}
+#rvg{display:flex;flex-direction:column;gap:6px}
+.gm{display:flex;align-items:center;gap:10px;background:var(--panel);color:var(--fg);border:0;border-left:4px solid #888;border-radius:6px;padding:10px;text-align:left;font-size:15px}
+.gm.win{border-color:#81b64c}.gm.loss{border-color:#ca3431}
+.gm small{display:block;color:var(--mut);font-size:12px}.gn{flex:1;min-width:0}.gr{text-align:right}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #888;flex:none}.dot.w{background:#fff}.dot.b{background:#111}
+#rvv{display:flex;flex-direction:column;gap:10px}
+.pl{display:flex;align-items:center;gap:8px;padding:0 2px}.acc{margin-left:auto;font-size:13px;color:var(--mut)}
+.bw{display:flex;gap:6px;align-items:stretch}.bw .board{flex:1;min-width:0}
+.evb{position:relative;width:20px;background:#403d39;border-radius:3px;overflow:hidden;flex:none}
+#evw{position:absolute;left:0;right:0;background:#f4f2ee;transition:height .25s}
+#evt{position:absolute;left:0;right:0;text-align:center;font:700 9px system-ui;font-style:normal}#evt.dk{color:#222}#evt.lt{color:#eee}
+.arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.bdg{position:absolute;top:-3px;right:-3px;z-index:3;min-width:4.6cqw;height:4.6cqw;padding:0 3px;border-radius:99px;color:#fff;font:800 2.8cqw/4.6cqw system-ui;text-align:center;box-shadow:0 1px 2px #0008}
+.bdg2{display:inline-block;min-width:22px;height:22px;line-height:22px;padding:0 4px;border-radius:99px;color:#fff;font:800 12px/22px system-ui;text-align:center;margin-right:6px}
+.ch{display:flex;align-items:center;margin-bottom:4px}
+.ch b{margin-right:6px}.ch .mut{margin-left:auto}
+.ctl,.ctl2{display:flex;gap:8px}.ctl button,.ctl2 button{flex:1;grid-column:auto;font-size:18px;padding:12px 6px}.ctl2 button{font-size:14px}
+#gr{width:100%;height:72px;border-radius:6px;display:block}
+.sg{display:grid;grid-template-columns:1fr 80px 80px;gap:6px 8px;align-items:center;text-align:center}.sg>div:nth-child(3n+1){text-align:left}
+.sh{font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis}.big{font:700 22px system-ui}
+#mvs{max-height:260px;overflow-y:auto;position:relative;background:var(--panel);border-radius:8px;padding:6px}
+.mr{display:grid;grid-template-columns:34px 1fr 1fr;gap:4px;align-items:center}.mn{color:var(--mut);font-size:13px;text-align:right;padding-right:4px}
+.mr button{display:flex;justify-content:space-between;align-items:center;background:none;border:0;color:var(--fg);font-size:15px;padding:7px 8px;border-radius:5px;text-align:left}
+.mr button.on{background:#46535d}.mr button i{font:800 10px/16px system-ui;min-width:18px;height:16px;border-radius:99px;color:#fff;text-align:center;font-style:normal}
+</style></head><body><nav id="tabs"><button data-t="play" class="on">Игра</button><button data-t="rev">Разбор</button></nav><main id="pl">
 <div class="bar"><b></b><button id="face" aria-label="Новая игра">🙂</button><b id="count">000</b></div>
 <div id="board"></div>
 <div id="msg">Загружаю Stockfish…</div>
@@ -69,7 +104,9 @@ details{color:var(--mut);font-size:13px;line-height:1.5}
 </div>
 <details><summary>Правила</summary>Обычные шахматы, ходить можно как угодно. Нажми на фигуру, и на клетках появится опасность каждого хода для тебя: самый сильный ход по Stockfish 19 обведён зелёным, он один. На остальных клетках цифры от 1 (чуть хуже) до 8 (катастрофа). После каждого хода всё считается заново для новой позиции, с учётом того, чем соперник может ответить. 💣 значит ход запрещён правилами: король под шахом или окажется под шахом. Не понравилось, что вышло, жми «Ход назад».</details>
 </main>
+<main id="rv" hidden></main>
 <div id="promo" hidden></div>
 <script src="chess.js"></script>
 <script src="app.js"></script>
+<script src="review.js"></script>
 </body></html>
